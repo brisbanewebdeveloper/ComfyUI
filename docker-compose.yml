@@ -40,6 +40,36 @@ services:
         read_only: true
         bind:
           create_host_path: false
+      - type: bind
+        source: ./docker/haven-c43/nodes
+        target: /opt/comfyui/haven-c43/custom_nodes/haven_c43
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./docker/haven-c43/haven_h3_mlp_chunks.py
+        target: /app/custom_nodes/haven_h3_mlp_chunks.py
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: "${COMFYUI_HAVEN_C43_MODEL_ROOT:-/home/htpt/src/github.com/brisbanewebdeveloper/ig-marketing/data/jobs}/pika-native-merged-lora-20261101/models/unet/native_h3_regenerate_resolved_int8.safetensors"
+        target: /opt/comfyui/haven-c43/models/unet/native_h3_regenerate_resolved_int8.safetensors
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: "${COMFYUI_HAVEN_C43_MODEL_ROOT:-/home/htpt/src/github.com/brisbanewebdeveloper/ig-marketing/data/jobs}/minimax-direct-nativefastvae-int8-20261031/models/vae/fast_h3_vae_noncausal_24l_int8_convrot_trial.safetensors"
+        target: /opt/comfyui/haven-c43/models/vae/fast_h3_vae_noncausal_24l_int8_convrot_trial.safetensors
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: "${COMFYUI_HAVEN_C43_MODEL_ROOT:-/home/htpt/src/github.com/brisbanewebdeveloper/ig-marketing/data/jobs}/pika-ref2va-20261101/models/loras/pika_h3_flex_ref2va_comfy_bf16.safetensors"
+        target: /opt/comfyui/haven-c43/models/loras/pika_h3_flex_ref2va_comfy_bf16.safetensors
+        read_only: true
+        bind:
+          create_host_path: false
     deploy:
       resources:
         reservations:
