@@ -1,0 +1,31 @@
+{
+  "main_pass": [
+    "-n",
+    "-c:v",
+    "h264_nvenc",
+    "-pix_fmt",
+    "yuv420p",
+    "-vf",
+    "scale=out_color_matrix=bt709",
+    "-color_range",
+    "tv",
+    "-colorspace",
+    "bt709",
+    "-color_primaries",
+    "bt709",
+    "-color_trc",
+    "iec61966-2-1"
+  ],
+  "fake_trc": "iec61966-2-1",
+  "audio_pass": [
+    "-c:a",
+    "aac",
+    "-movflags",
+    "use_metadata_tags"
+  ],
+  "bitrate": 10,
+  "megabit": "True",
+  "save_metadata": "False",
+  "extension": "mp4",
+  "trim_to_audio": "True"
+}

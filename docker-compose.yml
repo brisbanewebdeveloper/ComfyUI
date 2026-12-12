@@ -22,7 +22,8 @@ services:
       PYTHONPATH: "/app/custom_nodes/VideoX-Fun"
       COMFYUI_PORT: "${COMFYUI_PORT:-8188}"
       NVIDIA_VISIBLE_DEVICES: "${NVIDIA_VISIBLE_DEVICES:-all}"
-      NVIDIA_DRIVER_CAPABILITIES: "${NVIDIA_DRIVER_CAPABILITIES:-compute,utility}"
+      NVIDIA_DRIVER_CAPABILITIES: "${NVIDIA_DRIVER_CAPABILITIES:-compute,utility,video}"
+      VHS_FORCE_FFMPEG_PATH: "/opt/comfyui/haven-nvenc/ffmpeg-hybrid.py"
       COMFYUI_PRE_PROMPT_COMMAND: "${COMFYUI_PRE_PROMPT_COMMAND:-}"
       COMFYUI_PRE_PROMPT_COMMAND_TIMEOUT: "${COMFYUI_PRE_PROMPT_COMMAND_TIMEOUT:-10}"
       H3STUDIO_TELEMETRY: "${H3STUDIO_TELEMETRY:-0}"
@@ -33,6 +34,12 @@ services:
       - ./custom_nodes:/app/custom_nodes
       - ./user:/app/user
       - ./temp:/app/temp
+      - type: bind
+        source: ./docker/haven-nvenc
+        target: /opt/comfyui/haven-nvenc
+        read_only: true
+        bind:
+          create_host_path: false
     deploy:
       resources:
         reservations:
@@ -40,4 +47,4 @@ services:
             - driver: nvidia
               count: ${GPU_COUNT:-all}
               capabilities: [gpu]
-    command: ["python", "-u", "main.py", "--listen", "0.0.0.0", "--port", "8188", "--fast", "fp16_accumulation"]
+    command: ["python", "-u", "main.py", "--listen", "0.0.0.0", "--port", "8188", "--fast", "fp16_accumulation", "--extra-model-paths-config", "/opt/comfyui/haven-nvenc/extra-model-paths.yaml"]

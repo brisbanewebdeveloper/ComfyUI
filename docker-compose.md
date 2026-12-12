@@ -35,7 +35,7 @@ docker inspect comfyui --format '{{.Image}}'
 docker image inspect comfyui:cu130 --format '{{.Id}}'
 ```
 
-Use your configured host port if it differs. The smoke script checks exact packages, GPU availability, fp16 accumulation, Sage FP8++ against PyTorch attention, native Comfy Kitchen CUDA FP8 quantization/dequantization and fp16 convolution, torchvision CUDA NMS and torchaudio CUDA filtering. These are small runtime checks, not end-to-end generation validation. Check `/object_info` for the nodes used by your saved workflows after recreation.
+Use your configured host port if it differs. The smoke script checks exact packages, GPU availability, fp16 accumulation, Sage FP8++ against PyTorch attention, native Comfy Kitchen CUDA FP8 quantization/dequantization and fp16 convolution, torchvision CUDA NMS and torchaudio CUDA filtering. These are small runtime checks, not end-to-end generation validation. Check `/object_info` for the nodes used by your saved workflows after recreation. For Haven, check that `VHS_VideoCombine` lists `video/h3_nvenc_srgb.json` in its `format` options.
 
 The accepted default stays Singularity V2 at 448×800, NVIDIA regeneration at 704×1248, 8+3 steps, Sage FP8++, 16,384-row MLP chunks, native CUDA sampling and native INT8 final video VAE. Compose retains `--fast fp16_accumulation`. No forced Triton sampling or experimental workflow is enabled by this build. The quality-approved 15-second candidate took 258.798 seconds in one historical run; that is not a runtime guarantee.
 
@@ -49,10 +49,12 @@ Compose preserves `models/`, `input/`, `output/`, `custom_nodes/`, `user/` and `
 | `COMFYUI_PORT` | `8188` | Host port (this deployment uses `18188`) |
 | `COMFYUI_UID`, `COMFYUI_GID` | `1000` | Runtime user and group |
 | `NVIDIA_VISIBLE_DEVICES` | `all` | Visible GPU devices |
-| `NVIDIA_DRIVER_CAPABILITIES` | `compute,utility` | NVIDIA runtime capabilities |
+| `NVIDIA_DRIVER_CAPABILITIES` | `compute,utility,video` | NVIDIA runtime capabilities. Include `video` in any override used with Haven NVENC. |
 | `GPU_COUNT` | `all` | GPU reservation count |
 
 Existing cache paths, pre-prompt command, telemetry setting, ports, GPU reservation and startup options remain in Compose. Set variables in `.env` or the shell.
+
+Compose mounts the tracked Haven VideoHelperSuite format and FFmpeg launcher read-only and registers the format at startup. The launcher uses system FFmpeg for H.264 NVENC and bundled FFmpeg for audio muxing and other operations. NVIDIA Container Toolkit provides the encoder library from the installed driver.
 
 ## Rollback
 
