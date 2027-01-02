@@ -71,7 +71,16 @@ else
         fi
     done
 
-    git checkout "$source_branch" -- && git pull && git checkout "$target_branch" -- || exit $?
+    if [[ "$source_branch" == master && "$target_branch" == docker ]]; then
+        git fetch --no-tags https://github.com/Comfy-Org/ComfyUI.git refs/heads/master || exit $?
+        if ! git merge-base --is-ancestor master FETCH_HEAD; then
+            printf '%s\n' 'Local master is ahead of or diverged from upstream master; refusing to update docker.' >&2
+            exit 1
+        fi
+        git checkout master -- && git merge --ff-only FETCH_HEAD && git checkout "$target_branch" -- || exit $?
+    else
+        git checkout "$source_branch" -- && git pull && git checkout "$target_branch" -- || exit $?
+    fi
 
     if git merge -- "$source_branch"; then
         exit 0
